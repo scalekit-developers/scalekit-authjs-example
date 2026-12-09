@@ -1,79 +1,68 @@
-# Scalekit + Auth.js Example (Next.js)
+# Scalekit Auth.js example: Next.js → Scalekit SSO
 
-A minimal Next.js application demonstrating enterprise SSO via [Scalekit](https://scalekit.com) using [Auth.js](https://authjs.dev) (next-auth v5).
+A Next.js app that signs a user in with Scalekit SSO through Auth.js (next-auth). Scalekit handles login, so the app does not store a Scalekit token of its own.
 
-Scalekit provides auth and actions on behalf of users, with 600+ connectors and 35,000+ tools.
+**Apps:** this app · **Scalekit:** SSO, sessions
 
-## Prerequisites
-
-- A [Scalekit](https://scalekit.com) account and environment
-- Node.js 18+ and [pnpm](https://pnpm.io)
-
-## Getting Started
-
-### 1. Clone and install
+## Run it with your agent
 
 ```bash
 git clone https://github.com/scalekit-developers/scalekit-authjs-example.git
 cd scalekit-authjs-example
-pnpm install
 ```
 
-### 2. Configure environment
+Start your coding agent (Claude Code, Codex, Cursor…) in that folder and paste:
 
-```bash
-cp .env.local.example .env.local
+```text
+Run this example. Install Scalekit's setup skill with
+`npx skills add scalekit-inc/authstack --skill setup-saaskit`,
+then follow "How to run this example" in this folder's AGENTS.md.
 ```
 
-Fill in `.env.local` with your Scalekit credentials (see step 3).
+Your agent asks you to paste your Scalekit API credentials into `.env` yourself, so they never pass through the chat.
 
-### 3. Configure Scalekit
+**Expected result:** open http://localhost:3000 and use Sign In. The browser goes to your environment's authorize URL. Sign in with any `@example.com` address, complete Scalekit's SSO simulator, and the header shows the signed-in user. The dashboard Redirect URI is `http://localhost:3000/auth/callback/scalekit`.
 
-In your [Scalekit dashboard](https://app.scalekit.com):
+Your agent reads [`AGENTS.md`](AGENTS.md) for the connections, env vars, expected output, safe-first-run rules and gotchas.
 
-1. **Get credentials** — Go to **API Keys** and copy your:
-   - Environment URL → `AUTH_SCALEKIT_ISSUER` (e.g. `https://yourenv.scalekit.dev`)
-   - Client ID → `AUTH_SCALEKIT_ID` (starts with `skc_`)
-   - Client Secret → `AUTH_SCALEKIT_SECRET`
+## Prerequisites
 
-2. **Register redirect URI** — Add the following to your allowed redirect URIs:
+- Node.js 20+ and [pnpm](https://pnpm.io)
+- A [Scalekit](https://scalekit.com) account
+
+## Run it yourself
+
+1. In the Scalekit dashboard, open **Developers → Settings → API Credentials** and copy the environment URL, client ID and client secret. Under **Authentication → Redirect URLs**, add `http://localhost:3000/auth/callback/scalekit`.
+2. `cp .env.example .env`. Paste the three Scalekit values. Generate `AUTH_SECRET` with `npx auth secret` and paste that too. `AUTH_SCALEKIT_CONNECTION_ID` is optional (Organizations → your org → Connections, a `conn_…` id). Each variable has a one-line comment.
+3. Install and run:
+
+   ```bash
+   pnpm install
+   pnpm dev
    ```
-   http://localhost:3000/auth/callback/scalekit
-   ```
 
-3. **Get a Connection ID** *(optional)* — To route sign-in to a specific SSO connection:
-   Go to **Organizations → [your org] → Connections** and copy the connection ID (`conn_...`) → `AUTH_SCALEKIT_CONNECTION_ID`
-
-### 4. Run the app
-
-```bash
-pnpm dev
-```
-
-Visit [http://localhost:3000](http://localhost:3000) and click **Sign in**.
+4. Open http://localhost:3000 and click **Sign In**.
 
 ## How it works
 
-- `auth.ts` — NextAuth config with the Scalekit OIDC provider
-- `providers/scalekit.ts` — Local copy of the Scalekit provider (see note below)
-- Auth routes are served at `/auth/*` (basePath is `/auth`, not `/api/auth`)
+| Step | What happens | Where |
+|---|---|---|
+| 1 | Sign In calls Auth.js `signIn` for the Scalekit provider | `components/auth-components.tsx`, `auth.ts` |
+| 2 | Auth.js redirects to the environment's authorize URL with scope `openid email profile` | `providers/scalekit.ts` |
+| 3 | Scalekit redirects to `/auth/callback/scalekit`. Auth.js stores a JWT session | `basePath: "/auth"` |
 
-> **Note: Local provider copy**
->
-> This example includes `providers/scalekit.ts` as a local copy of the Scalekit provider,
-> mirroring the implementation in [nextauthjs/next-auth#13392](https://github.com/nextauthjs/next-auth/pull/13392).
-> Once that PR is merged and released, the provider will be available natively in `next-auth`.
-> At that point:
-> 1. Delete `providers/scalekit.ts`
-> 2. In `auth.ts`, replace:
->    ```ts
->    import Scalekit from "./providers/scalekit"
->    ```
->    with:
->    ```ts
->    import Scalekit from "next-auth/providers/scalekit"
->    ```
+`providers/scalekit.ts` is a local copy of the Scalekit Auth.js provider, the same shape as [nextauthjs/next-auth#13392](https://github.com/nextauthjs/next-auth/pull/13392). When that provider ships in `next-auth`, delete the file and import `Scalekit` from `next-auth/providers/scalekit` in `auth.ts`.
 
-## License
+## Troubleshooting
 
-ISC
+| Symptom | Fix |
+|---|---|
+| `redirect_uri` mismatch | The dashboard URL must be `http://localhost:3000/auth/callback/scalekit` |
+| Missing secret | Set `AUTH_SECRET` in `.env` (`npx auth secret`) |
+| Sign-in does not leave localhost | `SCALEKIT_ENVIRONMENT_URL` is the OIDC issuer. Auth.js loads `/.well-known/openid-configuration` from it |
+
+## Files
+
+`auth.ts` (Auth.js config) · `providers/scalekit.ts` (OIDC provider) · `.env.example` · `app/auth/[...nextauth]/route.ts`
+
+Auth.js: `next-auth` beta. No Scalekit Node SDK in this repo.
