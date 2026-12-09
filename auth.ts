@@ -23,9 +23,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: UnstorageAdapter(storage),
   providers: [
     Scalekit({
-      issuer: process.env.AUTH_SCALEKIT_ISSUER!,
-      clientId: process.env.AUTH_SCALEKIT_ID!,
-      clientSecret: process.env.AUTH_SCALEKIT_SECRET!,
+      issuer: process.env.SCALEKIT_ENVIRONMENT_URL!,
+      clientId: process.env.SCALEKIT_CLIENT_ID!,
+      clientSecret: process.env.SCALEKIT_CLIENT_SECRET!,
       connectionId: process.env.AUTH_SCALEKIT_CONNECTION_ID,
     }),
   ],
