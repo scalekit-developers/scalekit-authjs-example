@@ -1,4 +1,4 @@
-# AGENTS.md: Scalekit Auth.js example (.)
+# AGENTS.md: Scalekit Auth.js example (scalekit-authjs-example)
 
 Next.js app that signs users in with Scalekit SSO through Auth.js (next-auth): the Sign In button starts the Scalekit OIDC provider, and the header shows the session. Entry point: `auth.ts`.
 
