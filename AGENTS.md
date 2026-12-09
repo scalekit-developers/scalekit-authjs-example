@@ -18,7 +18,8 @@ When a run fails, give the developer the printed message and its next step. Fixe
 | Setting | Value |
 |---|---|
 | Redirect URI | `http://localhost:3000/auth/callback/scalekit` |
-| Login request | `POST http://localhost:3000/auth/signin/scalekit callbackUrl=http://localhost:3000` |
+| Login request | `POST http://localhost:3000/auth/signin/scalekit csrfToken={csrfToken}&callbackUrl=http://localhost:3000` |
+| Session request | `GET http://localhost:3000/auth/csrf` |
 | Scopes | `openid email profile` |
 | Test login | In a development environment, sign in with any `@example.com` email address. Scalekit's Test Organization sends it to the SSO simulator; fill in the form and submit |
 
@@ -43,7 +44,7 @@ pnpm dev
 ## Expected output
 Next.js prints a ready line for http://localhost:3000. Click Sign In. That button is a server action and skips the CSRF check. After the simulator login, the header shows the signed-in user.
 
-No single request without a cookie reaches `/oauth/authorize`. `GET /auth/signin/scalekit` is 302 to `/auth/error` (UnknownAction). The login request above, with no cookie, is 302 to `/auth/signin?error=MissingCSRF`. The same POST after `GET /auth/csrf`, sending that cookie, is 302 to `/oauth/authorize`.
+The login request needs Auth.js's CSRF cookie and token: the Session request `GET /auth/csrf` returns both, and the Login request sends them. Without them, the POST is 302 to `/auth/signin?error=MissingCSRF`.
 
 ## Scalekit calls
 Auth.js OIDC provider in `providers/scalekit.ts` (issuer, client id, client secret, scope `openid email profile`). No `@scalekit-sdk/node` calls. The provider file is a local copy until Auth.js ships one.
